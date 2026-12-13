@@ -1,0 +1,15 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: redweb-apps
+  namespace: argocd
+spec:
+  description: RedWeb ecommerce microservices
+  sourceRepos:
+    - https://github.com/Masih-Ghasri/RedWeb.git
+  destinations:
+    - namespace: ecommerce
+      server: https://kubernetes.default.svc
+  namespaceResourceWhitelist:
+    - group: '*'
+      kind: '*'

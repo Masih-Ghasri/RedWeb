@@ -1,0 +1,46 @@
+# kube-prometheus-stack values for RedWeb HA cluster (Cilium eBPF + local-path XFS)
+
+# Cilium replaced kube-proxy via eBPF; disable kube-proxy scraping to avoid dead targets.
+kubeProxy:
+  enabled: false
+
+# On kubeadm, these control-plane components bind metrics to 127.0.0.1 by default.
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+
+# Keep cluster footprint lean on 3GB workers for now.
+alertmanager:
+  enabled: false
+
+prometheus:
+  prometheusSpec:
+    retention: 2d
+    # Discover ServiceMonitors, PodMonitors, and PrometheusRules across all namespaces
+    # without requiring the Helm release label.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: local-path
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 5Gi
+
+grafana:
+  # Temporary dev password; will be migrated to HashiCorp Vault in Step 5.
+  adminPassword: admin
+  grafana.ini:
+    server:
+      root_url: http://grafana.redweb.local
+  persistence:
+    enabled: true
+    storageClassName: local-path
+    size: 2Gi
